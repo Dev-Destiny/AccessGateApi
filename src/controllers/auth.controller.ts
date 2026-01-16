@@ -11,7 +11,7 @@ import jwt from "jsonwebtoken";
 import { logAudit } from "../utils/auditLogger.utils.js";
 import { generateRefreshToken } from "../utils/refreshTokenGenerator.utils.js";
 import { RefreshTokens } from "../models/RefreshToken.js";
-import type { RefreshTokenModel, UserModel } from "../types/user.types.js";
+import type { RefreshTokenSchema, UserSchema } from "../types/user.types.js";
 config();
 
 export const login = async (req: Request, res: Response) => {
@@ -118,7 +118,7 @@ export const refreshAccessToken = async (req: Request, res: Response) => {
 			return res.status(403).json({ message: "Invalid refresh token" });
 		}
 
-		const refreshTokenData = stored.toJSON() as RefreshTokenModel;
+		const refreshTokenData = stored.toJSON() as RefreshTokenSchema;
 		if (refreshTokenData.expiresAt < new Date()) {
 			return res.status(403).json({ message: "Refresh token expired." });
 		}
@@ -127,7 +127,7 @@ export const refreshAccessToken = async (req: Request, res: Response) => {
 		if (!user) {
 			return res.status(404).json({ message: "User not found." });
 		}
-		const { email, role } = user.toJSON() as UserModel;
+		const { email, role } = user.toJSON() as UserSchema;
 
 		const payload = { user_id: refreshTokenData.user_id, email, role };
 		const secret = process.env.JWT_SECRET as string;
@@ -137,5 +137,25 @@ export const refreshAccessToken = async (req: Request, res: Response) => {
 	} catch (error) {
 		await logAudit({ req, action: "SYSTEM_ERROR" });
 		return res.status(500).json({ message: "Internal server error!" });
+	}
+};
+
+export const logout = async (req: Request, res: Response) => {
+	// @ts-ignore
+	const { user_id } = req.user as JWTUserPayload;
+	const refreshToken = req.cookies.refresh_token;
+	try {
+		console.log(refreshToken)
+		if (refreshToken) {
+			await RefreshTokens.destroy({ where: { token: refreshToken } });
+		}
+
+		res.clearCookie("refresh_token");
+		await logAudit({ req, action: "LOGOUT", user_id });
+
+		return res.status(200).json({ message: "Logged out successfuly." });
+	} catch (error) {
+		await logAudit({ req, action: "SYSTEM_ERROR", user_id});
+		return res.status(500).json({ message: "Internal server error." });
 	}
 };

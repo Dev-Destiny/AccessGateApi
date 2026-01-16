@@ -1,10 +1,9 @@
 import type { Request, Response } from "express";
 import { User } from "../models/User.js";
 import type { JWTUserPayload } from "../types/auth.types.js";
-import type { UserModel } from "../types/user.types.js";
+import type { UserSchema } from "../types/user.types.js";
 import { logAudit } from "../utils/auditLogger.utils.js";
 import bcrypt from "bcrypt";
-import { RefreshTokens } from "../models/RefreshToken.js";
 
 const getProfile = async (req: Request, res: Response) => {
 	// @ts-ignore
@@ -17,7 +16,7 @@ const getProfile = async (req: Request, res: Response) => {
 		}
 
 		const { name, status, lastLogin, createdAt } =
-			user.toJSON() as UserModel;
+			user.toJSON() as UserSchema;
 
 		const profileDetails = {
 			name,
@@ -90,24 +89,6 @@ const updatePassword = async (req: Request, res: Response) => {
 	}
 };
 
-const logout = async (req: Request, res: Response) => {
-	// @ts-ignore
-	const { user_id } = req.user as JWTUserPayload;
-	const refreshToken = req.cookies.refresh_token;
-	try {
-		console.log(refreshToken)
-		if (refreshToken) {
-			await RefreshTokens.destroy({ where: { token: refreshToken } });
-		}
 
-		res.clearCookie("refresh_token");
-		await logAudit({ req, action: "LOGOUT", user_id });
 
-		return res.status(200).json({ message: "Logged out successfuly." });
-	} catch (error) {
-		await logAudit({ req, action: "SYSTEM_ERROR", user_id});
-		return res.status(500).json({ message: "Internal server error." });
-	}
-};
-
-export { getProfile, getMyAuditLogs, updatePassword, updateProfile, logout };
+export { getProfile, getMyAuditLogs, updatePassword, updateProfile };

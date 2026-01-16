@@ -4,7 +4,6 @@ import {
 	getMyAuditLogs,
 	updatePassword,
 	updateProfile,
-	logout,
 } from "../controllers/user.controller.js";
 
 const userRoute = Router();
@@ -13,7 +12,6 @@ userRoute.get("/me", getProfile);
 userRoute.get("/activity", getMyAuditLogs);
 userRoute.patch("/update-profile", updateProfile);
 userRoute.patch("/update-password", updatePassword);
-userRoute.post("/logout", logout);
 
 export default userRoute;
 
@@ -36,6 +34,5 @@ Allow user to update safe fields (name, email — if you permit it).
 
 Change password → must verify old password → log action.
 
-5. POST /logout
 
 */

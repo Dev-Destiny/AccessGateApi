@@ -1,4 +1,4 @@
-interface UserModel {
+interface UserSchema {
 	id: string;
 	name: string;
 	email: string;
@@ -9,18 +9,24 @@ interface UserModel {
 	createdAt: Date;
 }
 
-interface AuditLogModel {
-	id: string
-	user_id: string
-	action: string
+interface AuditLogSchema {
+	id: string;
+	user_id: string;
+	action: string;
+	location: string;
+	ip_address: string;
+	browser: string;
+	device: string;
+	createdAt: Date;
+	updatedAt: Date;
 }
 
-interface RefreshTokenModel {
+interface RefreshTokenSchema {
 	id: string;
-    user_id: string;
+	user_id: string;
 	token: string;
 	expiresAt: Date;
 	createdAt: Date;
 }
 
-export type { UserModel, RefreshTokenModel };
+export type { UserSchema, RefreshTokenSchema, AuditLogSchema };
